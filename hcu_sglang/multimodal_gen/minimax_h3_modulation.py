@@ -4,7 +4,8 @@ from dataclasses import dataclass
 import torch
 
 from hcu_sglang.multimodal_gen import minimax_h3_quant_env as envs
-from hcu_sglang.utils.detection import get_gcn_arch, is_hcu
+from hcu_sglang.multimodal_gen.minimax_h3 import minimax_h3_arch_supported
+from hcu_sglang.utils.detection import is_hcu
 
 _ACTIVE = ContextVar("hcu_minimax_h3_fp32_modulation", default=False)
 _AFFINE_SCOPE = ContextVar("hcu_minimax_h3_affine_quant", default=None)
@@ -138,7 +139,7 @@ def around_scale_shift(original, x, shift, scale, indices, *, dtype):
             if (
                 scope is not None
                 and scope.projection is not None
-                and get_gcn_arch(x.device.index).partition(":")[0] == "gfx936"
+                and minimax_h3_arch_supported(x.device.index)
                 and supports_int8_affine_quant(x, shift, scale, indices)
             ):
                 if scope.pending is not None:
