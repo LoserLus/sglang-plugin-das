@@ -8,7 +8,7 @@ from functools import lru_cache
 import torch
 
 from hcu_sglang.multimodal_gen import minimax_h3_quant_env as envs
-from hcu_sglang.utils.detection import get_gcn_arch
+from hcu_sglang.multimodal_gen.minimax_h3 import minimax_h3_arch_supported
 
 
 @lru_cache(maxsize=1)
@@ -45,7 +45,7 @@ def lightop_gemm_enabled(qw):
         _lightop_allowed()
         and qw.shape[0] % 256 == 0
         and qw.shape[1] % 128 == 0
-        and get_gcn_arch(qw.device.index).partition(":")[0] == "gfx936"
+        and minimax_h3_arch_supported(qw.device.index)
         and _ordered_gemm() is not None
     )
 
