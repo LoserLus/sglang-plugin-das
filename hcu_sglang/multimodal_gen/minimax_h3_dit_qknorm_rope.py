@@ -114,7 +114,7 @@ def _can_use_4heads(
     if (
         not is_hcu()
         or not q.is_cuda
-        or get_gcn_arch(q.device.index).partition(":")[0] != "gfx936"
+        or get_gcn_arch(q.device.index).partition(":")[0] not in ("gfx936", "gfx938")
         or q.ndim != 3
         or q.shape != k.shape
         or q.shape[-1] != _HEAD_DIM
