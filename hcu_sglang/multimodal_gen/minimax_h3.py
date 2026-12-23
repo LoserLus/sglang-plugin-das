@@ -8,6 +8,22 @@ import torch
 
 from hcu_sglang.utils.detection import get_gcn_arch, is_hcu
 
+
+# Architecture capability is kept separate from individual fused-kernel
+# validation.  A gfx938 device may use the H3 integration while each fused
+# path remains gated until its own Triton/accuracy checks pass.
+_MINIMAX_H3_ARCHES = frozenset({"gfx936", "gfx938"})
+
+
+def minimax_h3_architecture(device_index: int | None = None) -> str:
+    if device_index is None:
+        device_index = torch.cuda.current_device()
+    return get_gcn_arch(device_index).partition(":")[0]
+
+
+def minimax_h3_arch_supported(device_index: int | None = None) -> bool:
+    return minimax_h3_architecture(device_index) in _MINIMAX_H3_ARCHES
+
 def around_apply_qk_norm(
     original: Callable[..., Any], q, k, q_norm, k_norm, head_dim: int
 ):
